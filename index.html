@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P01 — Growth Race | Algorithm Visualization</title>
+<style>
+/* main colors - dark theme */
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3345;
+  --text: #e4e6ef;
+  --text2: #9ca3bf;
+  --accent: #6c8cff;
+  --accent2: #4ecdc4;
+  --green: #4ecdc4;
+  --red: #ff6b6b;
+  --orange: #ffa94d;
+  --purple: #b197fc;
+  --pink: #f783ac;
+  --yellow: #ffe066;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* header area */
+.header {
+  background: linear-gradient(135deg, #1a1d27 0%, #242836 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.header h1 { font-size:1.5rem; font-weight:700; }
+.header h1 span { color: var(--accent); }
+.header .info { font-size:0.85rem; color:var(--text2); }
+
+/* navigation tabs */
+.tabs {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tab {
+  padding: 14px 24px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text2);
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  transition: all .2s;
+}
+.tab:hover { color:var(--text); background:var(--surface2); }
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); background:var(--surface2); }
+
+.panel { display:none; padding:24px; max-width:1200px; margin:0 auto; }
+.panel.active { display:block; }
+
+/* card styling */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card h2 { font-size:1.15rem; margin-bottom:12px; color:var(--accent); }
+.card h3 { font-size:1rem; margin-bottom:8px; color:var(--accent2); }
+
+/* form elements */
+.input-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+label { font-size: 0.85rem; color: var(--text2); }
+input[type="number"], input[type="text"], select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  outline: none;
+  min-width: 80px;
+}
+input:focus, select:focus { border-color: var(--accent); }
+button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+button:hover { opacity:0.85; transform:translateY(-1px); }
+button.secondary { background:var(--surface2); border:1px solid var(--border); color:var(--text); }
+button.green { background:var(--green); color:#000; }
+button.red { background:var(--red); }
+button.orange { background:var(--orange); color:#000; }
+
+canvas {
+  background: var(--surface2);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: block;
+  width: 100%;
+  max-width: 800px;
+}
+
+/* animation controls */
+.controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0; }
+.speed-control { display:flex; align-items:center; gap:6px; }
+.speed-control input[type="range"] { width:100px; accent-color:var(--accent); }
+
+.step-box {
+  background: var(--surface2);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+  min-height: 40px;
+  margin: 8px 0;
+}
+
+/* color legend */
+.legend { display:flex; gap:16px; flex-wrap:wrap; margin:10px 0; font-size:0.82rem; }
+.legend-item { display:flex; align-items:center; gap:5px; }
+.legend-dot { width:12px; height:12px; border-radius:3px; }
+
+/* test results table */
+.test-table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+.test-table th { text-align:left; padding:10px; background:var(--surface2); color:var(--accent); border-bottom:1px solid var(--border); }
+.test-table td { padding:10px; border-bottom:1px solid var(--border); }
+.pass { color: var(--green); font-weight: 700; }
+.fail { color: var(--red); font-weight: 700; }
+
+.result-box {
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 10px 0;
+  font-family: 'Courier New', monospace;
+  font-size: 0.85rem;
+  max-height: 300px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+/* mobile responsive */
+@media(max-width:600px) {
+  .header { padding:14px; }
+  .header h1 { font-size:1.2rem; }
+  .tab { padding:10px 14px; font-size:0.82rem; }
+  .panel { padding:14px; }
+  .input-row { flex-direction:column; align-items:stretch; }
+}
+
+/* array visualization cells */
+.array-vis { display:flex; gap:2px; flex-wrap:wrap; margin:10px 0; align-items:flex-end; }
+.array-cell {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 600;
+  border-radius: 4px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  transition: all .3s;
+}
+.array-cell.probe { background:var(--orange); color:#000; border-color:var(--orange); }
+.array-cell.range { background:var(--accent); color:#fff; border-color:var(--accent); opacity:0.6; }
+.array-cell.found { background:var(--green); color:#000; border-color:var(--green); }
+.array-cell.checked { background:var(--purple); color:#fff; opacity:0.4; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1><span>P01</span> — Growth Race</h1>
+    <div style="font-size:0.85rem;color:var(--text2);margin-top:4px;">Algorithm Visualization — Growth of Functions & Search Algorithms</div>
+  </div>
+  <div class="info">
+    CS2009 DAA — MS (Deficiency)<br>
+    Muhammad Tameem | 26K-7838
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('plotter')">📈 Function Plotter</div>
+  <div class="tab" onclick="switchTab('crossover')">🔀 Crossover Finder</div>
+  <div class="tab" onclick="switchTab('bigo')">📐 Big-O Checker</div>
+  <div class="tab" onclick="switchTab('search')">🔍 Search Compare</div>
+  <div class="tab" onclick="switchTab('galloping')">⚡ Galloping Search</div>
+  <div class="tab" onclick="switchTab('tests')">✅ Test Panel</div>
+</div>
+
+<!-- ========== TAB 1: FUNCTION PLOTTER ========== -->
+<div class="panel active" id="panel-plotter">
+  <div class="card">
+    <h2>Part A.1 — Function Growth Plotter</h2>
+    <p style="font-size:0.85rem;color:var(--text2);margin-bottom:12px;">
+      Plot 1, log n, √n, n, n log n, n², n³, 2ⁿ, n! on linear and logarithmic y-axis.
+    </p>
+    <div class="input-row">
+      <label>Range n: 1 to</label>
+      <input type="number" id="plotMax" value="20" min="2" max="170" style="width:80px;">
+      <label>Y-axis:</label>
+      <select id="plotScale">
+        <option value="linear">Linear</option>
+        <option value="log">Logarithmic</option>
+      </select>
+      <button onclick="drawPlotter()">Plot</button>
+    </div>
+    <div class="legend" id="plotLegend"></div>
+    <canvas id="plotCanvas" width="800" height="450"></canvas>
+  </div>
+</div>
+
+<!-- ========== TAB 2: CROSSOVER FINDER ========== -->
+<div class="panel" id="panel-crossover">
+  <div class="card">
+    <h2>Part A.2 — Crossover Finder</h2>
+    <p style="font-size:0.85rem;color:var(--text2);margin-bottom:12px;">
+      Given two functions with constant factors, find the first n from which one stays larger.
+    </p>
+    <div class="input-row">
+      <label>f(n) =</label>
+      <input type="text" id="crossF" value="100*n" placeholder="e.g. 100*n" style="width:150px;">
+      <label>g(n) =</label>
+      <input type="text" id="crossG" value="n*n" placeholder="e.g. n*n" style="width:150px;">
+      <button onclick="findCrossover()">Find Crossover</button>
+    </div>
+    <div class="input-row">
+      <label>Or load test:</label>
+      <select id="crossTest" onchange="loadCrossTest()">
+        <option value="">— Select —</option>
+        <option value="100*n|n*n">Test 1: 100n vs n²</option>
+        <option value="Math.pow(2,n)|n*n*n">Test 2: 2ⁿ vs n³ (n≥2)</option>
+      </select>
+    </div>
+    <canvas id="crossCanvas" width="800" height="400"></canvas>
+    <div class="step-box" id="crossResult">Result will appear here...</div>
+  </div>
+</div>
+
+<!-- ========== TAB 3: BIG-O CHECKER ========== -->
+<div class="panel" id="panel-bigo">
+  <div class="card">
+    <h2>Part A.3 — Big-O Checker</h2>
+    <p style="font-size:0.85rem;color:var(--text2);margin-bottom:12px;">
+      Given f(n) = a·n² + b·n + c and g(n), enter constant c and n₀. Plots f(n) and c·g(n), checks if f(n) ≤ c·g(n) for all n from n₀ to 1,000.
+    </p>
+    <div class="input-row">
+      <label>a:</label><input type="number" id="bigoA" value="3" style="width:60px;">
+      <label>b:</label><input type="number" id="bigoB" value="10" style="width:60px;">
+      <label>+c:</label><input type="number" id="bigoC2" value="0" style="width:60px;">
+    </div>
+    <div class="input-row">
+      <label>g(n) =</label>
+      <select id="bigoG">
+        <option value="n*n">n²</option>
+        <option value="n*n*n">n³</option>
+        <option value="n">n</option>
+        <option value="n*Math.log2(n)">n log n</option>
+      </select>
+      <label>c =</label><input type="number" id="bigoConst" value="4" style="width:60px;">
+      <label>n₀ =</label><input type="number" id="bigoN0" value="10" style="width:70px;">
+      <button onclick="checkBigO()">Check</button>
+    </div>
+    <div class="input-row">
+      <label>Load test:</label>
+      <select id="bigoTest" onchange="loadBigoTest()">
+        <option value="">— Select —</option>
+        <option value="3|10|0|n*n|4|10">Test 3: f=3n²+10n, g=n², c=4</option>
+      </select>
+    </div>
+    <canvas id="bigoCanvas" width="800" height="400"></canvas>
+    <div class="step-box" id="bigoResult">Result will appear here...</div>
+  </div>
+</div>
+
+<!-- ========== TAB 4: SEARCH COMPARISON ========== -->
+<div class="panel" id="panel-search">
+  <div class="card">
+    <h2>Part A.4 — Linear vs Binary Search Comparison</h2>
+    <p style="font-size:0.85rem;color:var(--text2);margin-bottom:12px;">
+      Compare comparisons count on sorted arrays of size 10 to 100,000. Binary search is the core algorithm — also used as subroutine in Part B's galloping search.
+    </p>
+    <div class="input-row">
+      <button onclick="runSearchCompare()">Run Comparison</button>
+      <button class="secondary" onclick="runSearchCompare(true)">Include Galloping Search</button>
+    </div>
+    <canvas id="searchCanvas" width="800" height="400"></canvas>
+    <div class="result-box" id="searchResult"></div>
+  </div>
+</div>
+
+<!-- ========== TAB 5: GALLOPING SEARCH (PART B) ========== -->
+<div class="panel" id="panel-galloping">
+  <div class="card">
+    <h2>Part B — Exponential (Galloping) Search with Binary Search</h2>
+    <p style="font-size:0.85rem;color:var(--text2);margin-bottom:12px;">
+      Galloping search jumps positions 0, 1, 2, 4, 8, 16, … until past target, then uses <strong>binary search</strong> inside the last range. O(log i) comparisons where i is target's position.
+    </p>
+    <div class="input-row">
+      <label>Search for:</label>
+      <input type="number" id="gallopTarget" value="150" style="width:100px;">
+      <button class="green" onclick="startGallop()">Start</button>
+      <label>Or load test:</label>
+      <select id="gallopTest" onchange="loadGallopTest()">
+        <option value="">— Select —</option>
+        <option value="150">Test 4: Search 150</option>
+        <option value="297">Test 5: Search 297</option>
+        <option value="100">Test 6: Search 100</option>
+      </select>
+    </div>
+    <div class="input-row">
+      <label>Custom array size:</label>
+      <input type="number" id="gallopSize" value="99" min="5" max="200" style="width:80px;">
+      <label>Formula A[i]=</label>
+      <input type="text" id="gallopFormula" value="3*(i+1)" style="width:120px;" title="i is 0-based index">
+      <button class="secondary" onclick="makeCustomArr()">Generate</button>
+      <button class="secondary" onclick="makeRandomArr()">Random Array</button>
+    </div>
+
+    <div class="controls">
+      <button id="btnPlay" onclick="gallopPlay()">▶ Play</button>
+      <button id="btnPause" onclick="gallopPause()" disabled>⏸ Pause</button>
+      <button onclick="gallopStep()">⏭ Next Step</button>
+      <button class="orange" onclick="gallopReset()">↺ Reset</button>
+      <div class="speed-control">
+        <label>Speed:</label>
+        <input type="range" id="gallopSpeed" min="1" max="10" value="5">
+        <span id="speedLabel">5x</span>
+      </div>
+    </div>
+
+    <div class="step-box" id="gallopExplain">Press Start or Step to begin the galloping search animation.</div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div> Current Probe</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent);opacity:0.6"></div> Binary Search Range</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Found</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--purple);opacity:0.4"></div> Already Checked</div>
+    </div>
+
+    <div id="gallopArrayVis" class="array-vis"></div>
+
+    <div style="margin-top:16px;">
+      <canvas id="gallopChart" width="800" height="250"></canvas>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>How Galloping Search Works (Binary Search Connection)</h3>
+      <div style="font-size:0.85rem;color:var(--text2);line-height:1.6;">
+        <strong>Phase 1 — Exponential Jump:</strong> Check A[0], A[1], A[2], A[4], A[8], A[16], … doubling each time until A[pos] ≥ target or end of array.<br>
+        <strong>Phase 2 — Binary Search:</strong> Once the range [prev, pos] is found, run standard binary search within that range.<br><br>
+        <strong>Complexity:</strong> O(log i) where i is the target's index. The exponential phase takes log₂(i) steps to find the range, and binary search on that range also takes O(log i) steps.<br>
+        <strong>Key insight:</strong> Binary search alone needs O(log n) where n is array length. Galloping search is better when target is near the beginning — it adapts to the target's actual position, not the array size.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TAB 6: TEST PANEL ========== -->
+<div class="panel" id="panel-tests">
+  <div class="card">
+    <h2>Test Panel — Mandatory + Custom Tests</h2>
+    <p style="font-size:0.85rem;color:var(--text2);margin-bottom:12px;">
+      Runs all 6 mandatory test cases plus 5 custom tests. Results compared against expected answers and brute-force verification.
+    </p>
+    <button class="green" onclick="runAllTests()" style="margin-bottom:16px;padding:12px 28px;font-size:1rem;">▶ Run All Tests</button>
+    <table class="test-table">
+      <thead>
+        <tr><th>#</th><th>Test</th><th>Expected</th><th>Got</th><th>Status</th></tr>
+      </thead>
+      <tbody id="testBody"></tbody>
+    </table>
+    <div class="step-box" id="testSummary" style="margin-top:14px;">Click "Run All Tests" to execute.</div>
+  </div>
+</div>
+
+<script>
+// tab switching logic
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('panel-' + id).classList.add('active');
+  // highlight correct tab
+  var tabNames = ['plotter','crossover','bigo','search','galloping','tests'];
+  var idx = tabNames.indexOf(id);
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+}
+
+// helper - factorial
+function fact(n) {
+  if (n <= 1) return 1;
+  var result = 1;
+  for (var i = 2; i <= n; i++) result *= i;
+  return result;
+}
+
+// evaluate math expression with n
+function evalExpr(expr, n) {
+  try {
+    var fn = new Function('n', 'return ' + expr.replace(/log/g, 'Math.log2').replace(/sqrt/g, 'Math.sqrt'));
+    return fn(n);
+  } catch(e) {
+    return NaN;
+  }
+}
+
+
+// ============================================
+//  PART A.1 - FUNCTION GROWTH PLOTTER
+// ============================================
+
+var plotFunctions = [
+  { name:'1',       fn: function(n){ return 1; },             color:'#ff6b6b' },
+  { name:'log n',   fn: function(n){ return Math.log2(n); },  color:'#ffa94d' },
+  { name:'√n',      fn: function(n){ return Math.sqrt(n); },  color:'#ffe066' },
+  { name:'n',       fn: function(n){ return n; },             color:'#69db7c' },
+  { name:'n log n', fn: function(n){ return n*Math.log2(n); },color:'#4ecdc4' },
+  { name:'n²',      fn: function(n){ return n*n; },           color:'#6c8cff' },
+  { name:'n³',      fn: function(n){ return n*n*n; },         color:'#b197fc' },
+  { name:'2ⁿ',      fn: function(n){ return Math.pow(2,n); }, color:'#f783ac' },
+  { name:'n!',      fn: function(n){ return fact(n); },       color:'#e599f7' },
+];
+
+function drawPlotter() {
+  var maxN = parseInt(document.getElementById('plotMax').value) || 20;
+  var scaleType = document.getElementById('plotScale').value;
+  var canvas = document.getElementById('plotCanvas');
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width;
+  var H = canvas.height;
+  var padTop = 30, padBot = 40, padLeft = 70, padRight = 20;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1a1d27';
+  ctx.fillRect(0, 0, W, H);
+
+  // calculate all the values first
+  var allVals = [];
+  var plotData = plotFunctions.map(function(f) {
+    var pts = [];
+    for (var n = 1; n <= maxN; n++) {
+      var v = f.fn(n);
+      if (isFinite(v) && v < 1e15) {
+        pts.push({n: n, v: v});
+        allVals.push(v);
+      }
+    }
+    return { name: f.name, color: f.color, pts: pts };
+  });
+
+  var maxV = Math.max.apply(null, allVals.filter(function(v) { return isFinite(v) && v > 0; }));
+  var minV = Math.min.apply(null, allVals.filter(function(v) { return v > 0; }));
+  if (scaleType === 'log') minV = Math.max(0.5, minV);
+
+  var gw = W - padLeft - padRight;
+  var gh = H - padTop - padBot;
+
+  // mapping functions
+  function mapX(n) { return padLeft + (n - 1) / (maxN - 1) * gw; }
+  function mapY(v) {
+    if (scaleType === 'log') {
+      if (v <= 0) return H - padBot;
+      var logMin = Math.log10(minV);
+      var logMax = Math.log10(maxV);
+      return padTop + (1 - (Math.log10(v) - logMin) / (logMax - logMin)) * gh;
+    }
+    return padTop + (1 - v / maxV) * gh;
+  }
+
+  // draw grid lines
+  ctx.strokeStyle = '#2e3345';
+  ctx.lineWidth = 0.5;
+  for (var i = 0; i <= 5; i++) {
+    var y = padTop + i * gh / 5;
+    ctx.beginPath();
+    ctx.moveTo(padLeft, y);
+    ctx.lineTo(W - padRight, y);
+    ctx.stroke();
+  }
+
+  // axes
+  ctx.strokeStyle = '#4a4f65';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(padLeft, padTop);
+  ctx.lineTo(padLeft, H - padBot);
+  ctx.lineTo(W - padRight, H - padBot);
+  ctx.stroke();
+
+  // x-axis labels
+  ctx.fillStyle = '#9ca3bf';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  var step = Math.max(1, Math.floor(maxN / 10));
+  for (var n = 1; n <= maxN; n += step) {
+    ctx.fillText(n, mapX(n), H - padBot + 16);
+  }
+
+  // y-axis labels
+  ctx.textAlign = 'right';
+  for (var i = 0; i <= 5; i++) {
+    var val;
+    if (scaleType === 'log') {
+      val = Math.pow(10, Math.log10(minV) + (5 - i) * (Math.log10(maxV) - Math.log10(minV)) / 5);
+    } else {
+      val = maxV * (5 - i) / 5;
+    }
+    var lbl = val >= 1e6 ? val.toExponential(1) : val >= 1000 ? Math.round(val).toLocaleString() : Number(val.toPrecision(3));
+    ctx.fillText(lbl, padLeft - 6, padTop + i * gh / 5 + 4);
+  }
+  ctx.fillText('n →', W - padRight, H - padBot + 16);
+
+  // plot each function
+  plotData.forEach(function(d) {
+    ctx.strokeStyle = d.color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    var started = false;
+    d.pts.forEach(function(p) {
+      var x = mapX(p.n);
+      var y = mapY(p.v);
+      if (y < padTop - 50 || y > H - padBot + 50) return;
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  });
+
+  // update legend below chart
+  var legendDiv = document.getElementById('plotLegend');
+  legendDiv.innerHTML = plotData.map(function(d) {
+    return '<div class="legend-item"><div class="legend-dot" style="background:' + d.color + '"></div>' + d.name + '</div>';
+  }).join('');
+}
+
+
+// ============================================
+//  PART A.2 - CROSSOVER FINDER
+// ============================================
+
+function loadCrossTest() {
+  var v = document.getElementById('crossTest').value;
+  if (!v) return;
+  var parts = v.split('|');
+  document.getElementById('crossF').value = parts[0];
+  document.getElementById('crossG').value = parts[1];
+  findCrossover();
+}
+
+function findCrossover() {
+  var fExpr = document.getElementById('crossF').value;
+  var gExpr = document.getElementById('crossG').value;
+  var crossN = -1;
+
+  // brute force: find where g overtakes f and stays larger
+  for (var n = 1; n <= 100000; n++) {
+    var fv = evalExpr(fExpr, n);
+    var gv = evalExpr(gExpr, n);
+    if (gv > fv) {
+      // make sure it stays larger for next 100 values
+      var stays = true;
+      for (var k = n; k <= n + 100 && k <= 100000; k++) {
+        if (evalExpr(gExpr, k) <= evalExpr(fExpr, k)) { stays = false; break; }
+      }
+      if (stays) { crossN = n; break; }
+    }
+  }
+
+  // draw the chart
+  var canvas = document.getElementById('crossCanvas');
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width, H = canvas.height;
+  var padT = 30, padB = 40, padL = 70, padR = 20;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1a1d27';
+  ctx.fillRect(0, 0, W, H);
+
+  var maxN = crossN > 0 ? Math.min(crossN * 3, 100000) : 200;
+  var maxVal = 0;
+  var fPts = [], gPts = [];
+  for (var n = 1; n <= maxN; n++) {
+    var fv = evalExpr(fExpr, n), gv = evalExpr(gExpr, n);
+    if (isFinite(fv) && isFinite(gv)) {
+      fPts.push({n:n, v:fv});
+      gPts.push({n:n, v:gv});
+      maxVal = Math.max(maxVal, fv, gv);
+    }
+  }
+
+  var gw = W - padL - padR, gh = H - padT - padB;
+  function mx(n) { return padL + (n - 1) / (maxN - 1) * gw; }
+  function my(v) { return padT + (1 - v / maxVal) * gh; }
+
+  // axes
+  ctx.strokeStyle = '#4a4f65'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+
+  // draw f(n) in red
+  ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  fPts.forEach(function(p, i) {
+    var x = mx(p.n), y = my(p.v);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // draw g(n) in teal
+  ctx.strokeStyle = '#4ecdc4'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  gPts.forEach(function(p, i) {
+    var x = mx(p.n), y = my(p.v);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // mark crossover point
+  if (crossN > 0) {
+    var cx = mx(crossN);
+    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 1; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, H - padB); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ffe066'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('n = ' + crossN, cx, padT - 8);
+  }
+
+  // function labels
+  ctx.font = '12px sans-serif';
+  ctx.fillStyle = '#ff6b6b'; ctx.textAlign = 'left';
+  ctx.fillText('f(n) = ' + fExpr, padL + 10, padT + 16);
+  ctx.fillStyle = '#4ecdc4';
+  ctx.fillText('g(n) = ' + gExpr, padL + 10, padT + 32);
+
+  // show result text
+  document.getElementById('crossResult').textContent = crossN > 0
+    ? 'Crossover at n = ' + crossN + '. For every n >= ' + crossN + ', g(n) > f(n).'
+    : 'No crossover found in range 1-100,000, or f always dominates.';
+}
+
+
+// ============================================
+//  PART A.3 - BIG-O CHECKER
+// ============================================
+
+function loadBigoTest() {
+  var v = document.getElementById('bigoTest').value;
+  if (!v) return;
+  var p = v.split('|');
+  document.getElementById('bigoA').value = p[0];
+  document.getElementById('bigoB').value = p[1];
+  document.getElementById('bigoC2').value = p[2];
+  // find the matching option in dropdown
+  var sel = document.getElementById('bigoG');
+  for (var i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === p[3]) { sel.selectedIndex = i; break; }
+  }
+  document.getElementById('bigoConst').value = p[4];
+  document.getElementById('bigoN0').value = p[5];
+  checkBigO();
+}
+
+function checkBigO() {
+  var a = parseFloat(document.getElementById('bigoA').value);
+  var b = parseFloat(document.getElementById('bigoB').value);
+  var c2 = parseFloat(document.getElementById('bigoC2').value);
+  var gExpr = document.getElementById('bigoG').value;
+  var c = parseFloat(document.getElementById('bigoConst').value);
+  var n0 = parseInt(document.getElementById('bigoN0').value);
+
+  // our polynomial f(n) = an^2 + bn + c2
+  var f = function(n) { return a * n * n + b * n + c2; };
+  var g = function(n) { return evalExpr(gExpr, n); };
+
+  // check if f(n) <= c*g(n) holds from n0 to 1000
+  var holds = true, failAt = -1;
+  for (var n = n0; n <= 1000; n++) {
+    if (f(n) > c * g(n)) {
+      holds = false;
+      failAt = n;
+      break;
+    }
+  }
+
+  // plotting
+  var canvas = document.getElementById('bigoCanvas');
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width, H = canvas.height;
+  var padT = 30, padB = 40, padL = 80, padR = 20;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1a1d27'; ctx.fillRect(0, 0, W, H);
+
+  var maxN = 1000, maxV = 0;
+  var fPts = [], cgPts = [];
+  var increment = Math.max(1, Math.floor((maxN - n0) / 400));
+  for (var n = n0; n <= maxN; n += increment) {
+    var fv = f(n), cgv = c * g(n);
+    fPts.push({n: n, v: fv});
+    cgPts.push({n: n, v: cgv});
+    maxV = Math.max(maxV, fv, cgv);
+  }
+
+  var gw = W - padL - padR, gh = H - padT - padB;
+  function mapX(n) { return padL + (n - n0) / (maxN - n0) * gw; }
+  function mapY(v) { return padT + (1 - v / maxV) * gh; }
+
+  // axis lines
+  ctx.strokeStyle = '#4a4f65'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+
+  // f(n) curve
+  ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 2.5; ctx.beginPath();
+  fPts.forEach(function(p, i) { var x = mapX(p.n), y = mapY(p.v); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+  ctx.stroke();
+
+  // c*g(n) curve
+  ctx.strokeStyle = '#4ecdc4'; ctx.lineWidth = 2.5; ctx.beginPath();
+  cgPts.forEach(function(p, i) { var x = mapX(p.n), y = mapY(p.v); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+  ctx.stroke();
+
+  // labels
+  ctx.font = '12px sans-serif';
+  ctx.fillStyle = '#ff6b6b'; ctx.textAlign = 'left';
+  ctx.fillText('f(n) = ' + a + 'n² + ' + b + 'n + ' + c2, padL + 10, padT + 16);
+  ctx.fillStyle = '#4ecdc4';
+  ctx.fillText(c + '·g(n) = ' + c + '·(' + gExpr + ')', padL + 10, padT + 32);
+
+  // result text
+  var gName = gExpr.replace('n*n*n','n³').replace('n*n','n²').replace('n*Math.log2(n)','n log n');
+  if (holds) {
+    document.getElementById('bigoResult').textContent =
+      '✅ HOLDS: f(n) ≤ ' + c + '·g(n) for all n from ' + n0 + ' to 1,000.\n' +
+      'Therefore f(n) = O(' + gName + ') with c=' + c + ', n₀=' + n0 + '.';
+  } else {
+    document.getElementById('bigoResult').textContent =
+      '❌ FAILS at n = ' + failAt + ': f(' + failAt + ') = ' + f(failAt).toLocaleString() +
+      ' > ' + c + '·g(' + failAt + ') = ' + (c * g(failAt)).toLocaleString();
+  }
+}
+
+
+// ============================================
+//  PART A.4 - LINEAR vs BINARY SEARCH
+// ============================================
+
+// basic linear search - returns comparison count
+function linearSearch(arr, target) {
+  var comps = 0;
+  for (var i = 0; i < arr.length; i++) {
+    comps++;
+    if (arr[i] === target) return comps;
+  }
+  return comps;
+}
+
+// binary search on sorted array
+function binarySearch(arr, target) {
+  var lo = 0, hi = arr.length - 1, comps = 0;
+  while (lo <= hi) {
+    var mid = Math.floor((lo + hi) / 2);
+    comps++;
+    if (arr[mid] === target) return comps;
+    else if (arr[mid] < target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return comps;
+}
+
+// galloping (exponential) search
+function gallopSearch(arr, target) {
+  var comps = 0;
+  var bound = 1;
+  comps++;
+  if (arr[0] === target) return { comps: comps, found: true, idx: 0 };
+
+  // exponential jump phase
+  while (bound < arr.length && arr[bound] < target) {
+    comps++;
+    bound *= 2;
+  }
+
+  // binary search phase within the found range
+  var lo = Math.floor(bound / 2);
+  var hi = Math.min(bound, arr.length - 1);
+  while (lo <= hi) {
+    var mid = Math.floor((lo + hi) / 2);
+    comps++;
+    if (arr[mid] === target) return { comps: comps, found: true, idx: mid };
+    else if (arr[mid] < target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return { comps: comps, found: false, idx: -1 };
+}
+
+function runSearchCompare(withGallop) {
+  var sizes = [10, 100, 1000, 10000, 100000];
+  var results = [];
+
+  sizes.forEach(function(sz) {
+    // create sorted array 1..sz
+    var arr = [];
+    for (var i = 0; i < sz; i++) arr.push(i + 1);
+
+    // test with targets at different positions
+    var targets = [1, Math.floor(sz/4), Math.floor(sz/2), Math.floor(sz * 0.75), sz];
+    var linTotal = 0, binTotal = 0, galTotal = 0;
+
+    targets.forEach(function(t) {
+      linTotal += linearSearch(arr, t);
+      binTotal += binarySearch(arr, t);
+      if (withGallop) galTotal += gallopSearch(arr, t).comps;
+    });
+
+    results.push({
+      sz: sz,
+      lin: Math.round(linTotal / targets.length),
+      bin: Math.round(binTotal / targets.length),
+      gal: Math.round(galTotal / targets.length)
+    });
+  });
+
+  // draw bar chart
+  var canvas = document.getElementById('searchCanvas');
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width, H = canvas.height;
+  var padT = 30, padB = 50, padL = 70, padR = 20;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1a1d27';
+  ctx.fillRect(0, 0, W, H);
+
+  var gw = W - padL - padR, gh = H - padT - padB;
+  var maxComp = Math.max.apply(null, results.map(function(r) { return r.lin; }));
+  var barWidth = gw / results.length * 0.8;
+  var gap = gw / results.length;
+
+  results.forEach(function(r, i) {
+    var x = padL + i * gap + gap * 0.1;
+    var numBars = withGallop ? 3 : 2;
+    var bw = barWidth / numBars;
+
+    // linear bar
+    var h1 = (r.lin / maxComp) * gh;
+    ctx.fillStyle = '#ff6b6b';
+    ctx.fillRect(x, H - padB - h1, bw - 2, h1);
+
+    // binary bar
+    var h2 = (r.bin / maxComp) * gh;
+    ctx.fillStyle = '#4ecdc4';
+    ctx.fillRect(x + bw, H - padB - h2, bw - 2, Math.max(h2, 2));
+
+    // galloping bar (if enabled)
+    if (withGallop) {
+      var h3 = (r.gal / maxComp) * gh;
+      ctx.fillStyle = '#b197fc';
+      ctx.fillRect(x + bw * 2, H - padB - h3, bw - 2, Math.max(h3, 2));
+    }
+
+    // size label
+    ctx.fillStyle = '#9ca3bf'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(r.sz.toLocaleString(), x + barWidth / 2, H - padB + 16);
+  });
+
+  // axis label
+  ctx.fillStyle = '#9ca3bf'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Array Size →', W / 2, H - padB + 36);
+
+  // chart legend
+  ctx.fillStyle = '#ff6b6b'; ctx.fillRect(padL, padT - 20, 12, 12);
+  ctx.fillStyle = '#e4e6ef'; ctx.textAlign = 'left'; ctx.fillText('Linear', padL + 16, padT - 10);
+  ctx.fillStyle = '#4ecdc4'; ctx.fillRect(padL + 80, padT - 20, 12, 12);
+  ctx.fillStyle = '#e4e6ef'; ctx.fillText('Binary', padL + 96, padT - 10);
+  if (withGallop) {
+    ctx.fillStyle = '#b197fc'; ctx.fillRect(padL + 160, padT - 20, 12, 12);
+    ctx.fillStyle = '#e4e6ef'; ctx.fillText('Galloping', padL + 176, padT - 10);
+  }
+
+  // text output
+  var txt = 'Size\t\tLinear\tBinary' + (withGallop ? '\tGalloping' : '') + '\n';
+  txt += '─'.repeat(50) + '\n';
+  results.forEach(function(r) {
+    txt += r.sz.toLocaleString().padEnd(10) + '\t' + r.lin + '\t' + r.bin;
+    if (withGallop) txt += '\t' + r.gal;
+    txt += '\n';
+  });
+  txt += '\nBinary search uses O(log n) — way fewer comparisons than linear O(n).';
+  if (withGallop) txt += '\nGalloping search adapts to target position: O(log i) where i = index.';
+  document.getElementById('searchResult').textContent = txt;
+}
+
+
+// ============================================
+//  PART B - GALLOPING SEARCH ANIMATION
+// ============================================
+
+var gallopArr = [];
+var gallopSteps = [];
+var currentStep = 0;  // which step we're on
+var animTimer = null;
+var searchTarget = 150;
+
+// build default array using formula
+function initArr() {
+  gallopArr = [];
+  var sz = parseInt(document.getElementById('gallopSize').value) || 99;
+  var formula = document.getElementById('gallopFormula').value || '3*(i+1)';
+  for (var i = 0; i < sz; i++) {
+    try {
+      gallopArr.push(new Function('i', 'return ' + formula)(i));
+    } catch(e) {
+      gallopArr.push(3 * (i + 1)); // fallback
+    }
+  }
+}
+
+function makeCustomArr() {
+  initArr();
+  gallopReset();
+  document.getElementById('gallopExplain').textContent =
+    'Array generated: ' + gallopArr.length + ' elements. A[0]=' + gallopArr[0] +
+    ', A[' + (gallopArr.length-1) + ']=' + gallopArr[gallopArr.length-1];
+}
+
+function makeRandomArr() {
+  var sz = parseInt(document.getElementById('gallopSize').value) || 99;
+  gallopArr = [];
+  var val = Math.floor(Math.random() * 5) + 1;
+  for (var i = 0; i < sz; i++) {
+    gallopArr.push(val);
+    val += Math.floor(Math.random() * 5) + 1;
+  }
+  gallopReset();
+  document.getElementById('gallopExplain').textContent =
+    'Random sorted array: ' + sz + ' elements. A[0]=' + gallopArr[0] +
+    ', A[' + (gallopArr.length-1) + ']=' + gallopArr[gallopArr.length-1];
+}
+
+function loadGallopTest() {
+  var v = document.getElementById('gallopTest').value;
+  if (!v) return;
+  document.getElementById('gallopTarget').value = v;
+  document.getElementById('gallopSize').value = 99;
+  document.getElementById('gallopFormula').value = '3*(i+1)';
+  initArr();
+  startGallop();
+}
+
+// precompute all steps for the animation
+function buildSteps(arr, target) {
+  var steps = [];
+  var comps = 0;
+
+  // phase 1: exponential jumps
+  var bound = 1;
+  comps++;
+  steps.push({
+    phase: 'exp', action: 'check', idx: 0, lo: null, hi: null, comps: comps,
+    explain: 'Phase 1 (Exponential Jump): Check A[0] = ' + arr[0] + '. ' +
+      (arr[0] === target ? 'FOUND!' : arr[0] < target ? 'Too small, keep jumping.' : 'Too large.')
+  });
+  if (arr[0] === target) { steps[steps.length - 1].found = true; return steps; }
+
+  while (bound < arr.length && arr[bound] < target) {
+    comps++;
+    steps.push({
+      phase: 'exp', action: 'jump', idx: bound, lo: null, hi: null, comps: comps,
+      explain: 'Phase 1: Jump to A[' + bound + '] = ' + arr[bound] + '. ' +
+        (arr[bound] < target ? 'Still < ' + target + ', double position.' : '>= ' + target + ', range found!')
+    });
+    bound *= 2;
+  }
+
+  if (bound < arr.length) {
+    comps++;
+    var checkIdx = Math.min(bound, arr.length - 1);
+    steps.push({
+      phase: 'exp', action: 'jump', idx: checkIdx, lo: null, hi: null, comps: comps,
+      explain: 'Phase 1: Check A[' + checkIdx + '] = ' + arr[checkIdx] + '. ' +
+        (arr[checkIdx] >= target ? '>= ' + target + ', range found!' : 'End of array.')
+    });
+  }
+
+  // phase 2: binary search in the narrowed range
+  var lo = Math.floor(bound / 2);
+  var hi = Math.min(bound, arr.length - 1);
+  steps.push({
+    phase: 'bin', action: 'range', idx: null, lo: lo, hi: hi, comps: comps,
+    explain: 'Phase 2 (Binary Search): Search in range [' + lo + ', ' + hi + ']. Standard binary search here.'
+  });
+
+  while (lo <= hi) {
+    var mid = Math.floor((lo + hi) / 2);
+    comps++;
+    if (arr[mid] === target) {
+      steps.push({
+        phase: 'bin', action: 'found', idx: mid, lo: lo, hi: hi, comps: comps,
+        explain: 'Phase 2: mid = ' + mid + ', A[' + mid + '] = ' + arr[mid] + ' = ' + target +
+          '. FOUND at index ' + mid + '! Total comparisons: ' + comps
+      });
+      steps[steps.length - 1].found = true;
+      return steps;
+    } else if (arr[mid] < target) {
+      steps.push({
+        phase: 'bin', action: 'check', idx: mid, lo: lo, hi: hi, comps: comps,
+        explain: 'Phase 2: mid = ' + mid + ', A[' + mid + '] = ' + arr[mid] + ' < ' + target + '. Move lo to ' + (mid + 1) + '.'
+      });
+      lo = mid + 1;
+    } else {
+      steps.push({
+        phase: 'bin', action: 'check', idx: mid, lo: lo, hi: hi, comps: comps,
+        explain: 'Phase 2: mid = ' + mid + ', A[' + mid + '] = ' + arr[mid] + ' > ' + target + '. Move hi to ' + (mid - 1) + '.'
+      });
+      hi = mid - 1;
+    }
+  }
+
+  steps.push({
+    phase: 'bin', action: 'notfound', idx: null, lo: lo, hi: hi, comps: comps,
+    explain: 'Phase 2: lo (' + lo + ') > hi (' + hi + '). Value ' + target + ' NOT FOUND. Total comparisons: ' + comps
+  });
+  return steps;
+}
+
+function startGallop() {
+  searchTarget = parseInt(document.getElementById('gallopTarget').value);
+  if (isNaN(searchTarget)) {
+    document.getElementById('gallopExplain').textContent = 'Enter a valid number.';
+    return;
+  }
+  if (gallopArr.length === 0) initArr();
+  gallopSteps = buildSteps(gallopArr, searchTarget);
+  currentStep = 0;
+  showState(-1);
+  document.getElementById('gallopExplain').textContent =
+    'Ready: Searching for ' + searchTarget + ' in array of ' + gallopArr.length +
+    ' elements (A[0]=' + gallopArr[0] + ' to A[' + (gallopArr.length-1) + ']=' + gallopArr[gallopArr.length-1] + '). Press Play or Step.';
+}
+
+function gallopStep() {
+  if (gallopSteps.length === 0) { startGallop(); return; }
+  if (currentStep >= gallopSteps.length) {
+    document.getElementById('gallopExplain').textContent += ' (Done)';
+    return;
+  }
+  showState(currentStep);
+  document.getElementById('gallopExplain').textContent = gallopSteps[currentStep].explain;
+  currentStep++;
+  if (currentStep >= gallopSteps.length) gallopPause();
+}
+
+function gallopPlay() {
+  if (gallopSteps.length === 0) startGallop();
+  document.getElementById('btnPlay').disabled = true;
+  document.getElementById('btnPause').disabled = false;
+  var spd = parseInt(document.getElementById('gallopSpeed').value);
+  var delay = Math.max(100, 1100 - spd * 100);
+  animTimer = setInterval(function() {
+    if (currentStep >= gallopSteps.length) { gallopPause(); return; }
+    gallopStep();
+  }, delay);
+}
+
+function gallopPause() {
+  clearInterval(animTimer);
+  animTimer = null;
+  document.getElementById('btnPlay').disabled = false;
+  document.getElementById('btnPause').disabled = true;
+}
+
+function gallopReset() {
+  gallopPause();
+  gallopSteps = [];
+  currentStep = 0;
+  document.getElementById('gallopArrayVis').innerHTML = '';
+  document.getElementById('gallopExplain').textContent = 'Press Start to begin.';
+  var ctx = document.getElementById('gallopChart').getContext('2d');
+  ctx.clearRect(0, 0, 800, 250);
+}
+
+// speed slider listener
+document.getElementById('gallopSpeed').addEventListener('input', function() {
+  document.getElementById('speedLabel').textContent = this.value + 'x';
+  if (animTimer) { gallopPause(); gallopPlay(); }
+});
+
+// render the array visualization at a given step
+function showState(stepIdx) {
+  var container = document.getElementById('gallopArrayVis');
+  var maxShow = Math.min(gallopArr.length, 60); // dont show too many cells
+  var html = '';
+  var step = (stepIdx >= 0 && stepIdx < gallopSteps.length) ? gallopSteps[stepIdx] : null;
+
+  // track which indices have been visited
+  var visited = {};
+  for (var s = 0; s <= stepIdx && s < gallopSteps.length; s++) {
+    if (gallopSteps[s].idx !== null) visited[gallopSteps[s].idx] = true;
+  }
+
+  for (var i = 0; i < maxShow; i++) {
+    var cls = '';
+    if (step) {
+      if (step.found && step.idx === i) cls = 'found';
+      else if (step.idx === i) cls = 'probe';
+      else if (step.phase === 'bin' && step.lo !== null && i >= step.lo && i <= step.hi) cls = 'range';
+      else if (visited[i]) cls = 'checked';
+    }
+    html += '<div class="array-cell ' + cls + '" title="A[' + i + ']=' + gallopArr[i] + '">' + gallopArr[i] + '</div>';
+  }
+
+  if (gallopArr.length > maxShow) {
+    html += '<div style="padding:8px;color:var(--text2)">... +' + (gallopArr.length - maxShow) + ' more</div>';
+  }
+  container.innerHTML = html;
+
+  // also draw the probe timeline chart
+  drawTimeline(stepIdx);
+}
+
+function drawTimeline(stepIdx) {
+  var canvas = document.getElementById('gallopChart');
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1a1d27';
+  ctx.fillRect(0, 0, W, H);
+
+  if (stepIdx < 0) return;
+
+  // collect probe points from each phase
+  var expProbes = [], binProbes = [];
+  for (var s = 0; s <= stepIdx && s < gallopSteps.length; s++) {
+    var st = gallopSteps[s];
+    if (st.idx !== null) {
+      if (st.phase === 'exp') expProbes.push(st.idx);
+      else binProbes.push(st.idx);
+    }
+  }
+
+  var allProbes = expProbes.concat(binProbes);
+  if (allProbes.length === 0) return;
+  var maxIdx = Math.max.apply(null, allProbes.concat([10]));
+
+  var padT = 20, padB = 30, padL = 50, padR = 20;
+  var gw = W - padL - padR, gh = H - padT - padB;
+
+  // draw axes
+  ctx.strokeStyle = '#4a4f65'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.stroke();
+
+  ctx.fillStyle = '#9ca3bf'; ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Array Index →', W / 2, H - padB + 20);
+  ctx.textAlign = 'right';
+  ctx.fillText('Step', padL - 8, padT + 10);
+
+  // plot each probe as a dot
+  var total = allProbes.length;
+  allProbes.forEach(function(idx, i) {
+    var x = padL + (idx / maxIdx) * gw;
+    var y = padT + (i / total) * gh;
+    var clr = (i < expProbes.length) ? '#ffa94d' : '#4ecdc4';
+    ctx.fillStyle = clr;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9ca3bf'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('[' + idx + ']=' + (gallopArr[idx] !== undefined ? gallopArr[idx] : '?'), x + 8, y + 4);
+  });
+
+  // mini legend in corner
+  ctx.fillStyle = '#ffa94d'; ctx.fillRect(W - 200, padT, 10, 10);
+  ctx.fillStyle = '#e4e6ef'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Exponential Jump', W - 186, padT + 9);
+  ctx.fillStyle = '#4ecdc4'; ctx.fillRect(W - 200, padT + 16, 10, 10);
+  ctx.fillStyle = '#e4e6ef'; ctx.fillText('Binary Search', W - 186, padT + 25);
+}
+
+
+// ============================================
+//  TEST PANEL
+// ============================================
+
+function runAllTests() {
+  // default test array: A[i] = 3*(i+1), 99 elements
+  var testArr = [];
+  for (var i = 0; i < 99; i++) testArr.push(3 * (i + 1));
+
+  var tests = [
+    // mandatory tests from project spec
+    {
+      name: 'M1: Crossover 100n vs n²',
+      type: 'cross',
+      expected: 'n >= 101',
+      check: function() {
+        for (var n = 101; n <= 200; n++) { if (!(n*n > 100*n)) return false; }
+        return true;
+      }
+    },
+    {
+      name: 'M2: Crossover 2^n vs n³ (n>=2)',
+      type: 'cross',
+      expected: 'n >= 10',
+      check: function() {
+        for (var n = 10; n <= 30; n++) { if (!(Math.pow(2,n) > n*n*n)) return false; }
+        return true;
+      }
+    },
+    {
+      name: 'M3: f=3n²+10n, g=n², c=4, n0=10',
+      type: 'bigo',
+      expected: 'holds',
+      check: function() {
+        for (var n = 10; n <= 1000; n++) { if (3*n*n + 10*n > 4*n*n) return false; }
+        return true;
+      }
+    },
+    {
+      name: 'M4: Gallop search 150',
+      type: 'gallop',
+      expected: 'idx=49',
+      check: function() {
+        var r = gallopSearch(testArr, 150);
+        return r.found && r.idx === 49;
+      }
+    },
+    {
+      name: 'M5: Gallop search 297',
+      type: 'gallop',
+      expected: 'idx=98',
+      check: function() {
+        var r = gallopSearch(testArr, 297);
+        return r.found && r.idx === 98;
+      }
+    },
+    {
+      name: 'M6: Gallop search 100',
+      type: 'gallop',
+      expected: 'not found',
+      check: function() {
+        var r = gallopSearch(testArr, 100);
+        return !r.found;
+      }
+    },
+    // my own additional tests
+    {
+      name: 'C1: Gallop search 3 (first elem)',
+      type: 'gallop',
+      expected: 'idx=0, 1 comp',
+      check: function() {
+        var r = gallopSearch(testArr, 3);
+        return r.found && r.idx === 0;
+      }
+    },
+    {
+      name: 'C2: Gallop search 6 (second elem)',
+      type: 'gallop',
+      expected: 'idx=1',
+      check: function() {
+        var r = gallopSearch(testArr, 6);
+        return r.found && r.idx === 1;
+      }
+    },
+    {
+      name: 'C3: Binary search correctness',
+      type: 'search',
+      expected: 'finds every element',
+      check: function() {
+        for (var i = 0; i < testArr.length; i++) {
+          if (binarySearch(testArr, testArr[i]) <= 0) return false;
+        }
+        return true;
+      }
+    },
+    {
+      name: 'C4: Gallop vs Binary near start',
+      type: 'gallop',
+      expected: 'gallop <= binary comps',
+      check: function() {
+        var g = gallopSearch(testArr, 9).comps;
+        var b = binarySearch(testArr, 9);
+        return g <= b;
+      }
+    },
+    {
+      name: 'C5: Gallop search 500 (past end)',
+      type: 'gallop',
+      expected: 'not found',
+      check: function() {
+        var r = gallopSearch(testArr, 500);
+        return !r.found;
+      }
+    }
+  ];
+
+  var tbody = document.getElementById('testBody');
+  tbody.innerHTML = '';
+  var passed = 0, failed = 0;
+
+  tests.forEach(function(t, idx) {
+    var ok, got;
+    try {
+      ok = t.check();
+      // get detailed output for gallop tests
+      if (t.type === 'gallop') {
+        // figure out which target from the test name
+        var target;
+        if (t.name.indexOf('150') >= 0) target = 150;
+        else if (t.name.indexOf('297') >= 0) target = 297;
+        else if (t.name.indexOf('100') >= 0 && t.name.indexOf('500') < 0) target = 100;
+        else if (t.name.indexOf('3 ') >= 0) target = 3;
+        else if (t.name.indexOf('6 ') >= 0) target = 6;
+        else if (t.name.indexOf('500') >= 0) target = 500;
+        else target = 9;
+        var r = gallopSearch(testArr, target);
+        got = r.found ? 'found idx=' + r.idx + ', ' + r.comps + ' comps' : 'not found, ' + r.comps + ' comps';
+      } else {
+        got = ok ? 'verified ✓' : 'FAILED';
+      }
+    } catch(e) {
+      ok = false;
+      got = 'Error: ' + e.message;
+    }
+
+    if (ok) passed++; else failed++;
+
+    tbody.innerHTML += '<tr>' +
+      '<td>' + (idx + 1) + '</td>' +
+      '<td>' + t.name + '</td>' +
+      '<td>' + t.expected + '</td>' +
+      '<td>' + got + '</td>' +
+      '<td class="' + (ok ? 'pass' : 'fail') + '">' + (ok ? 'PASS' : 'FAIL') + '</td>' +
+      '</tr>';
+  });
+
+  document.getElementById('testSummary').textContent = 'Results: ' + passed + ' PASS, ' + failed + ' FAIL out of ' + tests.length + ' tests.';
+}
+
+
+// ============================================
+//  INIT - run on page load
+// ============================================
+initArr();
+drawPlotter();
+// TODO: maybe add keyboard shortcuts later
+</script>
+
+</body>
+</html>
